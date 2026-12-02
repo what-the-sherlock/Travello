@@ -12,6 +12,8 @@ import type { RegionCard } from "@/lib/learn";
  */
 export function RegionVideo({ region }: { region: RegionCard }) {
   const [playing, setPlaying] = useState(false);
+  // Sharp 1280px still first; YouTube serves a 120px grey stand-in when a video has none
+  const [thumb, setThumb] = useState<"maxresdefault" | "hqdefault">("maxresdefault");
   const id = region.youtubeId;
 
   return (
@@ -27,13 +29,15 @@ export function RegionVideo({ region }: { region: RegionCard }) {
       ) : (
         <>
           <Image
-            src={id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : region.image.src}
+            src={id ? `https://i.ytimg.com/vi/${id}/${thumb}.jpg` : region.image.src}
             alt=""
             fill
             // Same sizes + quality as the PageHero above → the browser reuses the hero download
             sizes={HERO_SIZES}
             quality={HERO_QUALITY}
             unoptimized={id ? true : region.image.src.startsWith("http")}
+            onLoad={(e) => id && thumb === "maxresdefault" && e.currentTarget.naturalWidth <= 120 && setThumb("hqdefault")}
+            onError={() => id && setThumb("hqdefault")}
             className="object-cover"
           />
           <span className="absolute inset-0 bg-navy-night/45" />

@@ -37,6 +37,7 @@ export const regions: Region[] = [
   {
     slug: "north",
     country: "india",
+    youtubeId: "ckymBgoKd6o",
     name: "North India",
     nameDe: "Nordindien",
     covers: "Jammu und Kashmir, Himachal Pradesh, Punjab, Haryana, Uttarakhand, Uttar Pradesh und Rajasthan",
@@ -74,6 +75,7 @@ export const regions: Region[] = [
   {
     slug: "west-central",
     country: "india",
+    youtubeId: "gMbbk6my3WA",
     name: "West & Central India",
     nameDe: "West- und Zentralindien",
     covers: "Maharashtra, Gujarat, Goa, Madhya Pradesh und Rajasthan",
@@ -111,6 +113,7 @@ export const regions: Region[] = [
   {
     slug: "south",
     country: "india",
+    youtubeId: "zgZ8e696oV4",
     name: "South India",
     nameDe: "Südindien",
     covers: "Karnataka, Kerala, Andhra Pradesh, Tamil Nadu und Telangana",
@@ -148,6 +151,7 @@ export const regions: Region[] = [
   {
     slug: "east",
     country: "india",
+    youtubeId: "kpSp0wV9rIk",
     name: "East India",
     nameDe: "Ostindien",
     covers: "Westbengalen, Odisha, Assam, Jharkhand und Arunachal Pradesh",
@@ -192,6 +196,7 @@ export const regions: Region[] = [
   {
     slug: "delhi",
     country: "india",
+    youtubeId: "OLO3ufGqNno",
     name: "Delhi",
     nameDe: "Delhi – die Hauptstadt Indiens",
     covers: "Delhi und Neu-Delhi: Geschichte, Kultur und wichtige Sehenswürdigkeiten",
