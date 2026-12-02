@@ -4,11 +4,12 @@ import { motion } from "motion/react";
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/Button";
 import { WordReveal } from "@/components/ui/WordReveal";
+import { HERO_QUALITY } from "@/lib/images";
 import { appear, duration, ease, spring } from "@/lib/motion";
 import heroImg from "@/public/images/travelo/hero.webp";
-import { HeroCards } from "./HeroCards";
+import { HeroCards, type HeroCard } from "./HeroCards";
 
-export function Hero() {
+export function Hero({ cards }: { cards: HeroCard[] }) {
   return (
     <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-navy-night">
       {/* Background settles from 1.1× to 1× on load, as in Travelo */}
@@ -22,7 +23,9 @@ export function Hero() {
           src={heroImg}
           alt="Aerial view of two wooden boats anchored in turquoise water beside a small palm-covered island"
           fill
-          priority
+          loading="eager"
+          fetchPriority="high"
+          quality={HERO_QUALITY}
           placeholder="blur"
           sizes="100vw"
           className="object-cover object-top"
@@ -44,7 +47,7 @@ export function Hero() {
         </div>
 
         <motion.div {...appear(0.9)} className="hidden md:block">
-          <HeroCards />
+          <HeroCards cards={cards} />
         </motion.div>
       </div>
 

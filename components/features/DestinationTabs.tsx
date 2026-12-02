@@ -234,7 +234,7 @@ function NearbyList({
               <span className="text-[15px] text-navy/60">{n.distance}</span>
             </button>
             {n.slug && (
-              <Link href={`${countryPath}/${n.slug}`} className="ml-6 inline-flex min-h-11 items-center gap-1 text-[15px] underline-offset-4 hover:underline">
+              <Link prefetch href={`${countryPath}/${n.slug}`} className="ml-6 inline-flex min-h-11 items-center gap-1 text-[15px] underline-offset-4 hover:underline">
                 View {n.name} <ArrowRight size={16} strokeWidth={1.5} aria-hidden />
               </Link>
             )}

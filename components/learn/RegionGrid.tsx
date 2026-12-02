@@ -3,8 +3,8 @@
 import { CheckCircle2, PlayCircle, RotateCcw } from "lucide-react";
 import { motion } from "motion/react";
 import Image from "next/image";
-import Link from "next/link";
-import { PASS_MARK, QUIZ_TOTAL, regionHref, regionId, type Region } from "@/content/regions";
+import { HeroLink } from "@/components/ui/HeroLink";
+import { PASS_MARK, QUIZ_TOTAL, regionHref, regionId, type RegionCard as Region } from "@/lib/learn";
 import { reveal, staggerDelay } from "@/lib/motion";
 import { useProgress } from "@/lib/progress";
 import { cn } from "@/lib/utils";
@@ -60,7 +60,7 @@ export function RegionGrid({ regions }: { regions: Region[] }) {
 function RegionCard({ region, index, best, wide }: { region: Region; index: number; best?: number; wide: boolean }) {
   const remote = region.image.src.startsWith("http");
   return (
-    <Link href={regionHref(region)} className="group block h-full">
+    <HeroLink heroSrc={region.image.src} href={regionHref(region)} className="group block h-full">
       <div
         className={cn(
           "relative overflow-hidden rounded-card bg-navy-night shadow-sm transition-shadow duration-240 group-hover:shadow-lg",
@@ -68,11 +68,11 @@ function RegionCard({ region, index, best, wide }: { region: Region; index: numb
         )}
       >
         <Image
-          src={remote ? (region.image.thumb ?? region.image.src) : region.image.src}
+          src={region.image.src}
           alt={region.image.alt}
           fill
           unoptimized={remote}
-          sizes="(min-width: 1024px) 45vw, (min-width: 640px) 50vw, 100vw"
+          sizes={wide ? "(min-width: 1024px) 640px, (min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 420px, (min-width: 640px) 50vw, 100vw"}
           className="object-cover transition-transform duration-450 ease-out group-hover:scale-[1.04]"
         />
         <div className="absolute inset-0 bg-linear-to-t from-navy-night/90 via-navy-night/25 to-transparent" />
@@ -94,7 +94,7 @@ function RegionCard({ region, index, best, wide }: { region: Region; index: numb
           </p>
         </div>
       </div>
-    </Link>
+    </HeroLink>
   );
 }
 

@@ -9,12 +9,15 @@ import { useFavorites } from "@/lib/favorites";
 import { duration, ease, spring, staggerDelay } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/Button";
+import { warmSearch } from "@/components/features/CommandPalette";
+import { preloadHero } from "@/components/ui/HeroLink";
+import { countries } from "@/content/countries";
 import { Logo } from "./Logo";
 
-const NAV = [
+const NAV: { href: string; label: string; hero?: string }[] = [
   { href: "/", label: "Home" },
-  { href: "/india", label: "India" },
-  { href: "/germany", label: "Germany" },
+  { href: "/india", label: "India", hero: countries.india.image.src },
+  { href: "/germany", label: "Germany", hero: countries.germany.image.src },
   { href: "/map", label: "Map" },
   { href: "/about", label: "About" },
 ];
@@ -78,8 +81,10 @@ export function Header() {
                 const active = isActive(pathname, item.href);
                 return (
                   <li key={item.href} className="relative">
-                    <Link
+                    <Link prefetch
                       href={item.href}
+                      onPointerEnter={() => item.hero && preloadHero(item.hero)}
+                      onFocus={() => item.hero && preloadHero(item.hero)}
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "flex min-h-11 items-center px-3 text-[17px] transition-colors duration-150",
@@ -102,10 +107,10 @@ export function Header() {
           </nav>
 
           <div className={cn("flex items-center gap-1", solid ? "text-navy" : "text-white")}>
-            <IconButton label="Search destinations (Ctrl K)" onClick={openSearch}>
+            <IconButton label="Search destinations (Ctrl K)" onClick={openSearch} onWarm={warmSearch}>
               <Search size={20} strokeWidth={1.5} />
             </IconButton>
-            <Link
+            <Link prefetch
               href="/favorites"
               aria-label={`Favorites, ${favs.length} saved`}
               className="relative flex size-11 items-center justify-center rounded-full transition-transform duration-150 active:scale-[0.97]"
@@ -185,8 +190,10 @@ export function Header() {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.1 + staggerDelay(i), duration: duration.base, ease: ease.out }}
                   >
-                    <Link
+                    <Link prefetch
                       href={item.href}
+                      onTouchStart={() => item.hero && preloadHero(item.hero)}
+                      onPointerEnter={() => item.hero && preloadHero(item.hero)}
                       className={cn(
                         "flex min-h-12 items-center font-serif text-3xl tracking-[-0.045em]",
                         isActive(pathname, item.href) ? "text-navy" : "text-navy/75",
@@ -208,10 +215,13 @@ export function Header() {
 function IconButton({
   label,
   onClick,
+  onWarm,
   children,
 }: {
   label: string;
   onClick: () => void;
+  /** Called on hover/focus/touch, to start loading what the click needs */
+  onWarm?: () => void;
   children: React.ReactNode;
 }) {
   return (
@@ -219,6 +229,9 @@ function IconButton({
       type="button"
       aria-label={label}
       onClick={onClick}
+      onPointerEnter={onWarm}
+      onFocus={onWarm}
+      onTouchStart={onWarm}
       className="flex size-11 items-center justify-center rounded-full transition-transform duration-150 active:scale-[0.97]"
     >
       {children}

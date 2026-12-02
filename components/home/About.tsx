@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { ScrollWords } from "@/components/ui/ScrollWords";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { countries } from "@/content/destinations";
+import { countries } from "@/content/countries";
 import { reveal, staggerDelay } from "@/lib/motion";
 
 export function About() {

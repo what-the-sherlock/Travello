@@ -1,10 +1,8 @@
 "use client";
 
 import { ArrowRight, Check, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import type { Matching } from "@/content/regions";
-import { spring } from "@/lib/motion";
+import type { Matching } from "@/lib/learn";
 import { cn } from "@/lib/utils";
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -184,15 +182,13 @@ function Item({
   ariaLabel: string;
 }) {
   return (
-    <motion.button
+    <button
       type="button"
       aria-pressed={active}
       aria-label={ariaLabel}
       onClick={onClick}
-      whileTap={{ scale: 0.97 }}
-      transition={spring.snappy}
       className={cn(
-        "flex min-h-14 w-full items-center gap-3 rounded-sm border-2 px-3 py-2.5 text-left transition-colors duration-150",
+        "flex min-h-14 w-full items-center gap-3 rounded-sm border-2 px-3 py-2.5 text-left transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97]",
         active && "border-accent bg-white shadow-sm ring-2 ring-accent/30",
         !active && paired && "border-navy bg-navy text-white",
         !active && !paired && "border-line bg-white hover:border-navy/40 hover:bg-tint",
@@ -207,21 +203,15 @@ function Item({
         {badge}
       </span>
       <span className="flex-1 leading-snug">{label}</span>
-      <AnimatePresence>
-        {tag && (
-          <motion.span
-            key={tag}
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
-            transition={spring.snappy}
-            className="flex h-7 shrink-0 items-center gap-1 rounded-full bg-accent px-2.5 text-sm font-medium text-white"
-          >
-            <ArrowRight size={14} strokeWidth={2} aria-hidden />
-            {tag}
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </motion.button>
+      {tag && (
+        <span
+          key={tag}
+          className="flex h-7 shrink-0 animate-pop-in items-center gap-1 rounded-full bg-accent px-2.5 text-sm font-medium text-white"
+        >
+          <ArrowRight size={14} strokeWidth={2} aria-hidden />
+          {tag}
+        </span>
+      )}
+    </button>
   );
 }

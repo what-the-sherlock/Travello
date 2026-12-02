@@ -2,9 +2,9 @@
 
 import { Check, RotateCcw, Send, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useMemo, useRef, useState } from "react";
+import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { PillButton } from "@/components/ui/Button";
-import { QUIZ_TOTAL, regionId, type Region } from "@/content/regions";
+import { QUIZ_TOTAL, regionId, type Region } from "@/lib/learn";
 import { reveal as revealMotion, spring } from "@/lib/motion";
 import { recordScore, useProgress } from "@/lib/progress";
 import { answeredCount, emptyAnswers, firstUnanswered, scoreQuiz, shuffledOrder, type Answers, type Result } from "@/lib/quiz";
@@ -27,7 +27,7 @@ export function Quiz({
   allHref,
 }: {
   region: Region;
-  next?: { href: string; name: string };
+  next?: { href: string; name: string; image: string };
   allHref: string;
 }) {
   const { quiz } = region;
@@ -39,6 +39,9 @@ export function Quiz({
   const [nudge, setNudge] = useState<number | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const best = useProgress()[id];
+  // Mount the 10 question cards right after the page appears, not as part of the click:
+  // they sit below the video, and building them was ~half of the navigation's render time.
+  const showQuestions = useDeferredValue(true, false);
 
   // Option orders, reshuffled for every attempt (seeded, so server and client agree)
   const orders = useMemo(
@@ -109,89 +112,107 @@ export function Quiz({
         )}
       </AnimatePresence>
 
-      <ProgressBar
-        answers={answers}
-        done={done}
-        mcqCount={mcqCount}
-        result={result}
-        onJump={(i) => scrollToId(itemId(i))}
-      />
+      {!showQuestions ? (
+        <QuizSkeleton />
+      ) : (
+        <>
+          <ProgressBar
+            answers={answers}
+            done={done}
+            mcqCount={mcqCount}
+            result={result}
+            onJump={(i) => scrollToId(itemId(i))}
+          />
 
-      <ol className="mt-6 flex flex-col gap-5">
-        {quiz.mcq.map((q, i) => (
-          <QuestionShell
-            key={`${attempt}-mcq-${i}`}
-            index={i}
-            title={q.q}
-            nudge={nudge === i}
-            correct={result?.items[i]}
-            answered={answers.mcq[i] !== null}
-          >
-            <McqCard
-              n={i + 1}
-              q={q}
-              order={orders.mcq[i]}
-              value={answers.mcq[i]}
-              reveal={submitted}
-              onChange={(opt) => setAnswers((a) => ({ ...a, mcq: a.mcq.map((x, j) => (j === i ? opt : x)) }))}
-            />
-          </QuestionShell>
-        ))}
-        {quiz.matching.map((task, t) => {
-          const i = mcqCount + t;
-          return (
-            <QuestionShell
-              key={`${attempt}-match-${t}`}
-              index={i}
-              title={task.prompt}
-              kind="Matching · 1 point if all 4 pairs are right"
-              nudge={nudge === i}
-              correct={result?.items[i]}
-              answered={answers.matching[t].every((x) => x !== null)}
-            >
-              <MatchingCard
-                task={task}
-                order={orders.matching[t]}
-                value={answers.matching[t]}
-                reveal={submitted}
-                pairs={result?.pairs[t]}
-                onChange={(nextPairs) =>
-                  setAnswers((a) => ({ ...a, matching: a.matching.map((m, j) => (j === t ? nextPairs : m)) }))
-                }
-              />
-            </QuestionShell>
-          );
-        })}
-      </ol>
+          <ol className="mt-6 flex flex-col gap-5">
+            {quiz.mcq.map((q, i) => (
+              <QuestionShell
+                key={`${attempt}-mcq-${i}`}
+                index={i}
+                title={q.q}
+                nudge={nudge === i}
+                correct={result?.items[i]}
+                answered={answers.mcq[i] !== null}
+              >
+                <McqCard
+                  n={i + 1}
+                  q={q}
+                  order={orders.mcq[i]}
+                  value={answers.mcq[i]}
+                  reveal={submitted}
+                  onChange={(opt) => setAnswers((a) => ({ ...a, mcq: a.mcq.map((x, j) => (j === i ? opt : x)) }))}
+                />
+              </QuestionShell>
+            ))}
+            {quiz.matching.map((task, t) => {
+              const i = mcqCount + t;
+              return (
+                <QuestionShell
+                  key={`${attempt}-match-${t}`}
+                  index={i}
+                  title={task.prompt}
+                  kind="Matching · 1 point if all 4 pairs are right"
+                  nudge={nudge === i}
+                  correct={result?.items[i]}
+                  answered={answers.matching[t].every((x) => x !== null)}
+                >
+                  <MatchingCard
+                    task={task}
+                    order={orders.matching[t]}
+                    value={answers.matching[t]}
+                    reveal={submitted}
+                    pairs={result?.pairs[t]}
+                    onChange={(nextPairs) =>
+                      setAnswers((a) => ({ ...a, matching: a.matching.map((m, j) => (j === t ? nextPairs : m)) }))
+                    }
+                  />
+                </QuestionShell>
+              );
+            })}
+          </ol>
 
-      {!submitted && (
-        <div className="mt-10 flex flex-col items-center gap-3 rounded-card bg-white p-6 text-center shadow-sm md:flex-row md:justify-between md:text-left">
-          <p className="text-navy/70" aria-live="polite">
-            {done === QUIZ_TOTAL
-              ? "All questions answered. Ready when you are!"
-              : `${done} of ${QUIZ_TOTAL} answered. ${QUIZ_TOTAL - done} to go.`}
-          </p>
-          <PillButton
-            onClick={submit}
-            variant="dark"
-            className={cn(done < QUIZ_TOTAL && "opacity-60")}
-            icon={<Send size={18} strokeWidth={1.75} />}
-          >
-            {done === QUIZ_TOTAL ? "Submit answers" : `Submit (${done}/${QUIZ_TOTAL})`}
-          </PillButton>
-        </div>
+          {!submitted && (
+            <div className="mt-10 flex flex-col items-center gap-3 rounded-card bg-white p-6 text-center shadow-sm md:flex-row md:justify-between md:text-left">
+              <p className="text-navy/70" aria-live="polite">
+                {done === QUIZ_TOTAL
+                  ? "All questions answered. Ready when you are!"
+                  : `${done} of ${QUIZ_TOTAL} answered. ${QUIZ_TOTAL - done} to go.`}
+              </p>
+              <PillButton
+                onClick={submit}
+                variant="dark"
+                className={cn(done < QUIZ_TOTAL && "opacity-60")}
+                icon={<Send size={18} strokeWidth={1.75} />}
+              >
+                {done === QUIZ_TOTAL ? "Submit answers" : `Submit (${done}/${QUIZ_TOTAL})`}
+              </PillButton>
+            </div>
+          )}
+          {submitted && (
+            <div className="mt-10 flex justify-center">
+              <PillButton
+                onClick={retake}
+                variant="dark"
+                icon={<RotateCcw size={18} strokeWidth={1.75} className="transition-transform duration-450 ease-out group-hover:-rotate-180" />}
+              >
+                Retake quiz
+              </PillButton>
+            </div>
+          )}
+        </>
       )}
-      {submitted && (
-        <div className="mt-10 flex justify-center">
-          <PillButton
-            onClick={retake}
-            variant="dark"
-            icon={<RotateCcw size={18} strokeWidth={1.75} className="transition-transform duration-450 ease-out group-hover:-rotate-180" />}
-          >
-            Retake quiz
-          </PillButton>
-        </div>
-      )}
+    </div>
+  );
+}
+
+/** Same footprint as the real quiz (progress bar + 10 cards), shown for a frame while it mounts. */
+function QuizSkeleton() {
+  return (
+    <div aria-hidden className="flex flex-col gap-5">
+      <div className="h-[92px] rounded-card bg-white/70" />
+      {Array.from({ length: 10 }, (_, i) => (
+        <div key={i} className={cn("rounded-card bg-white/70", i < 8 ? "h-[300px] sm:h-[230px]" : "h-[520px] md:h-[420px]")} />
+      ))}
     </div>
   );
 }
@@ -219,7 +240,8 @@ function QuestionShell({
       id={itemId(index)}
       {...revealMotion()}
       className={cn(
-        "scroll-mt-40 rounded-card border-2 bg-white p-5 shadow-sm transition-colors duration-240 md:p-7",
+        // content-visibility: the browser skips layout/paint for cards until they near the viewport
+        "scroll-mt-40 rounded-card border-2 bg-white p-5 shadow-sm transition-colors duration-240 [contain-intrinsic-size:auto_360px] [content-visibility:auto] md:p-7",
         !reviewed && (answered ? "border-navy/15" : "border-transparent"),
         reviewed && (correct ? "border-success/50" : "border-danger/50"),
         nudge && "animate-shake border-accent",
@@ -292,22 +314,20 @@ function ProgressBar({
           const r = result?.items[i];
           return (
             <li key={i}>
-              <motion.button
+              <button
                 type="button"
                 onClick={() => onJump(i)}
-                whileTap={{ scale: 0.9 }}
-                animate={isDone(i) && !result ? { scale: [1, 1.15, 1], transition: { duration: 0.3 } } : { scale: 1 }}
-                transition={spring.snappy}
                 aria-label={`Question ${i + 1}${r === undefined ? (isDone(i) ? ", answered" : ", not answered") : r ? ", correct" : ", incorrect"}`}
                 className={cn(
-                  "flex size-7 items-center justify-center rounded-full text-xs font-medium transition-colors duration-150 sm:size-8 md:size-9",
+                  "flex size-7 items-center justify-center rounded-full text-xs font-medium transition-[color,background-color,transform] duration-150 active:scale-90 sm:size-8 md:size-9",
+                  isDone(i) && !result && "animate-pop",
                   r === true && "bg-success text-white",
                   r === false && "bg-danger text-white",
                   r === undefined && (isDone(i) ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-line hover:ring-navy/40"),
                 )}
               >
                 {i + 1}
-              </motion.button>
+              </button>
             </li>
           );
         })}

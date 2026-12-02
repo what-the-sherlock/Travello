@@ -33,7 +33,7 @@ export function SubNav({
           const active = pathname === href;
           return (
             <li key={href} className="relative flex-1 sm:flex-none">
-              <Link
+              <Link prefetch
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(

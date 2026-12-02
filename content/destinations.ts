@@ -224,15 +224,4 @@ export const getDestination = (slug: string) => destinations.find((d) => d.slug 
 export const byCountry = (country: Country) => destinations.filter((d) => d.country === country);
 export const featured = featuredSlugs.map((s) => getDestination(s)!);
 
-export const countries: Record<Country, { name: string; blurb: string; image: { src: string; alt: string } }> = {
-  india: {
-    name: "India",
-    blurb: "Mughal monuments, sacred rivers, backwaters and Himalayan valleys.",
-    image: img("agra", "The Taj Mahal at Agra"),
-  },
-  germany: {
-    name: "Germany",
-    blurb: "Fairytale castles, forested hills and cities rebuilt with character.",
-    image: img("neuschwanstein", "Neuschwanstein Castle in Bavaria"),
-  },
-};
+export { countries } from "./countries";

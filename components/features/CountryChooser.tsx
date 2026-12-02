@@ -3,11 +3,11 @@
 import { ArrowUpRight } from "lucide-react";
 import { motion, useMotionValue, useSpring } from "motion/react";
 import Image from "next/image";
-import Link from "next/link";
+import { HeroLink } from "@/components/ui/HeroLink";
 import { useState, ViewTransition } from "react";
 import { Flag } from "@/components/learn/CountrySwitch";
-import { countries, type Country } from "@/content/destinations";
-import { regionsByCountry } from "@/content/regions";
+import { countries } from "@/content/countries";
+import type { Country } from "@/content/destinations";
 import { reveal, spring, staggerDelay } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -31,13 +31,14 @@ export function CountryChooser() {
 
 function CountryCard({ country, onHover }: { country: Country; onHover: (on: boolean) => void }) {
   const data = countries[country];
-  const count = regionsByCountry(country).length;
+  const count = data.regionCount;
   const rx = useSpring(useMotionValue(0), spring.soft);
   const ry = useSpring(useMotionValue(0), spring.soft);
 
   return (
     <motion.div style={{ rotateX: rx, rotateY: ry, transformPerspective: 1200 }}>
-      <Link
+      <HeroLink
+        heroSrc={data.image.src}
         href={`/${country}`}
         className="group relative block aspect-[4/3] overflow-hidden rounded-panel md:aspect-auto md:h-[clamp(300px,calc(100svh-var(--header-h)-400px),520px)]"
         onPointerEnter={() => onHover(true)}
@@ -87,7 +88,7 @@ function CountryCard({ country, onHover }: { country: Country; onHover: (on: boo
             />
           </span>
         </div>
-      </Link>
+      </HeroLink>
     </motion.div>
   );
 }

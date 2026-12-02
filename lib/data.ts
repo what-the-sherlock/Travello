@@ -59,6 +59,6 @@ export const isCountry = (c: string): c is Country => c === "india" || c === "ge
 
 export const countryName = (c: Country) => (c === "india" ? "India" : "Germany");
 
-export const isRemote = (src: string) => src.startsWith("http");
+export { isRemote } from "@/lib/utils";
 
 export const allParams = () => destinations.map((d) => ({ country: d.country, slug: d.slug }));

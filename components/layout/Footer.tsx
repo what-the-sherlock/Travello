@@ -44,7 +44,7 @@ export function Footer() {
             <ul className="flex flex-wrap justify-center gap-x-2 text-sm">
               {LINKS.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="flex min-h-11 items-center px-2 text-navy/75 hover:text-navy">
+                  <Link prefetch href={l.href} className="flex min-h-11 items-center px-2 text-navy/75 hover:text-navy">
                     {l.label}
                   </Link>
                 </li>

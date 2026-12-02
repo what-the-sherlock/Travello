@@ -2,33 +2,12 @@
 // Quiz text is German (A1–A2) and transcribed verbatim from "India_Germany_100_Quizfragen.pdf",
 // answers taken from its answer key. 8 MCQs (1 point each) + 2 matching tasks
 // (1 point each, only when all 4 pairs are right) = 10 points.
+import type { Matching, Mcq, Region, RegionCard } from "@/lib/learn";
+import { countries } from "./countries";
 import type { Country, Photo } from "./destinations";
 
-export type Mcq = { q: string; options: [string, string, string, string]; answer: number };
-export type Matching = {
-  prompt: string;
-  terms: [string, string, string, string];
-  choices: [string, string, string, string];
-  /** key[i] = index into `choices` that matches terms[i] */
-  key: [number, number, number, number];
-};
-export type Quiz = { mcq: Mcq[]; matching: [Matching, Matching] };
-
-export type Region = {
-  slug: string;
-  country: Country;
-  name: string;
-  nameDe: string;
-  /** States / focus covered, from the PDF subtitle */
-  covers: string;
-  image: Photo;
-  /** YouTube video id (unlisted upload). Missing → "video coming soon". */
-  youtubeId?: string;
-  quiz: Quiz;
-};
-
-export const PASS_MARK = 6;
-export const QUIZ_TOTAL = 10;
+export { PASS_MARK, QUIZ_TOTAL, regionHref, regionId } from "@/lib/learn";
+export type { Matching, Mcq, Quiz, Region, RegionCard } from "@/lib/learn";
 
 const L = { A: 0, B: 1, C: 2, D: 3 } as const;
 type Letter = keyof typeof L;
@@ -173,10 +152,9 @@ export const regions: Region[] = [
     nameDe: "Ostindien",
     covers: "Westbengalen, Odisha, Assam, Jharkhand und Arunachal Pradesh",
     image: {
-      src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Konark_Sun_Temple_%2880031%29.jpg/1920px-Konark_Sun_Temple_%2880031%29.jpg",
-      thumb:
-        "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Konark_Sun_Temple_%2880031%29.jpg/960px-Konark_Sun_Temple_%2880031%29.jpg",
-      alt: "The carved stone Konark Sun Temple in Odisha",
+      // Local 16:9 crop of the Commons original, so next/image can resize it
+      src: "/images/destinations/konark.webp",
+      alt: "A dark stone statue of the sun god Surya in a carved niche of the Konark Sun Temple, Odisha",
       credit: "Aliva Sahoo",
       license: "CC BY-SA 4.0",
       page: "https://commons.wikimedia.org/wiki/File:Konark_Sun_Temple_(80031).jpg",
@@ -437,8 +415,18 @@ export const regions: Region[] = [
   },
 ];
 
+for (const c of Object.keys(countries) as Country[]) {
+  if (regions.filter((r) => r.country === c).length !== countries[c].regionCount)
+    throw new Error(`countries.${c}.regionCount is out of sync with content/regions.ts`);
+}
+
 export const regionsByCountry = (c: Country) => regions.filter((r) => r.country === c);
 export const getRegion = (country: string, slug: string) =>
   regions.find((r) => r.country === country && r.slug === slug);
-export const regionId = (r: Pick<Region, "country" | "slug">) => `${r.country}/${r.slug}`;
-export const regionHref = (r: Pick<Region, "country" | "slug">) => `/${r.country}/regions/${r.slug}`;
+
+/** Region data without the quiz, for cards (keeps quiz text out of card payloads). */
+export const toCard = (r: Region): RegionCard => {
+  const { quiz, ...card } = r;
+  void quiz;
+  return card;
+};

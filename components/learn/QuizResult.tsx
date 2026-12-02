@@ -3,9 +3,10 @@
 import { ArrowRight, CheckCircle2, LayoutGrid, RotateCcw, Trophy, XCircle } from "lucide-react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import Link from "next/link";
+import { HeroLink } from "@/components/ui/HeroLink";
 import { useEffect } from "react";
 import { PillButton } from "@/components/ui/Button";
-import { PASS_MARK } from "@/content/regions";
+import { PASS_MARK } from "@/lib/learn";
 import type { Result } from "@/lib/quiz";
 import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -31,7 +32,7 @@ export function QuizResult({
   best?: number;
   newBest: boolean;
   onRetake: () => void;
-  next?: { href: string; name: string };
+  next?: { href: string; name: string; image: string };
   allHref: string;
 }) {
   const { score, total, percent, passed } = result;
@@ -81,15 +82,16 @@ export function QuizResult({
           Retake quiz
         </PillButton>
         {next && (
-          <Link
+          <HeroLink
+            heroSrc={next.image}
             href={next.href}
             className="inline-flex min-h-[53px] items-center gap-2 rounded-full border border-white/30 px-6 transition-colors hover:bg-white/10"
           >
             Next: {next.name}
             <ArrowRight size={18} strokeWidth={1.5} aria-hidden />
-          </Link>
+          </HeroLink>
         )}
-        <Link
+        <Link prefetch
           href={allHref}
           className="inline-flex min-h-[53px] items-center gap-2 rounded-full px-4 text-white/80 transition-colors hover:text-white sm:ml-auto"
         >

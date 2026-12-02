@@ -1,19 +1,19 @@
 import Image from "next/image";
-import Link from "next/link";
+import { HeroLink } from "@/components/ui/HeroLink";
 import { ViewTransition } from "react";
 import { CursorArrow } from "@/components/ui/CursorArrow";
 import type { Destination } from "@/content/destinations";
-import { isRemote } from "@/lib/data";
+import { isRemote, wikiThumb } from "@/lib/utils";
 import { HeartButton } from "./HeartButton";
 
 /** Grid card. The image shares a view-transition name with the detail hero so it morphs on navigation. */
 export function DestinationCard({ d }: { d: Destination }) {
   return (
-    <Link href={`/${d.country}/${d.slug}`} className="group block">
+    <HeroLink heroSrc={d.image.src} href={`/${d.country}/${d.slug}`} className="group block">
       <CursorArrow className="relative aspect-[4/3] overflow-hidden rounded-card bg-tint">
         <ViewTransition name={`dest-${d.slug}`} share="morph" default="none">
           <Image
-            src={d.image.thumb ?? d.image.src}
+            src={wikiThumb(d.image.thumb ?? d.image.src, 500)}
             unoptimized={isRemote(d.image.src)}
             alt={d.image.alt}
             fill
@@ -33,6 +33,6 @@ export function DestinationCard({ d }: { d: Destination }) {
         <h3 className="text-h3 leading-none">{d.name}</h3>
         {d.region !== "India" && d.region !== "Germany" && <span className="text-[15px] text-navy/60">{d.region}</span>}
       </div>
-    </Link>
+    </HeroLink>
   );
 }

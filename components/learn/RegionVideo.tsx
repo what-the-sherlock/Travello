@@ -3,13 +3,14 @@
 import { Clapperboard, Play } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-import type { Region } from "@/content/regions";
+import { HERO_QUALITY, HERO_SIZES } from "@/lib/images";
+import type { RegionCard } from "@/lib/learn";
 
 /**
  * One region's lesson video. Lite YouTube embed: a poster first, the iframe (with YouTube's own
  * play/pause/volume/fullscreen controls) only after a click. Without a video id yet, a placeholder.
  */
-export function RegionVideo({ region }: { region: Region }) {
+export function RegionVideo({ region }: { region: RegionCard }) {
   const [playing, setPlaying] = useState(false);
   const id = region.youtubeId;
 
@@ -26,10 +27,12 @@ export function RegionVideo({ region }: { region: Region }) {
       ) : (
         <>
           <Image
-            src={id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : (region.image.thumb ?? region.image.src)}
+            src={id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : region.image.src}
             alt=""
             fill
-            sizes="(min-width: 1340px) 1276px, 100vw"
+            // Same sizes + quality as the PageHero above → the browser reuses the hero download
+            sizes={HERO_SIZES}
+            quality={HERO_QUALITY}
             unoptimized={id ? true : region.image.src.startsWith("http")}
             className="object-cover"
           />

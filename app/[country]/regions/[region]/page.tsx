@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { CountrySwitch } from "@/components/learn/CountrySwitch";
 import { Quiz } from "@/components/learn/Quiz";
 import { RegionVideo } from "@/components/learn/RegionVideo";
+import { HeroLink } from "@/components/ui/HeroLink";
 import { PageHero } from "@/components/ui/PageHero";
+import { countries } from "@/content/countries";
 import { getRegion, regionHref, regions, regionsByCountry } from "@/content/regions";
 import { countryName, isCountry } from "@/lib/data";
 
@@ -43,15 +45,15 @@ export default async function RegionPage({ params }: PageProps<"/[country]/regio
           <nav aria-label="Breadcrumb" className="mr-2">
             <ol className="flex flex-wrap items-center gap-1.5 text-white/75">
               <li className="flex items-center gap-1.5">
-                <Link href="/" className="hover:text-white">
+                <Link prefetch href="/" className="hover:text-white">
                   Home
                 </Link>
                 <ChevronRight size={16} aria-hidden />
               </li>
               <li className="flex items-center gap-1.5">
-                <Link href={`/${country}`} className="hover:text-white">
+                <HeroLink heroSrc={countries[country].image.src} href={`/${country}`} className="hover:text-white">
                   {name}
-                </Link>
+                </HeroLink>
                 <ChevronRight size={16} aria-hidden />
               </li>
               <li aria-current="page" className="text-white">
@@ -86,12 +88,13 @@ export default async function RegionPage({ params }: PageProps<"/[country]/regio
           <Quiz
             region={r}
             allHref={`/${country}`}
-            next={next ? { href: regionHref(next), name: next.name } : undefined}
+            next={next ? { href: regionHref(next), name: next.name, image: next.image.src } : undefined}
           />
 
           <nav aria-label="Other regions" className="grid gap-4 border-t border-line pt-10 sm:grid-cols-2">
             {prev ? (
-              <Link
+              <HeroLink
+                heroSrc={prev.image.src}
                 href={regionHref(prev)}
                 className="group flex min-h-20 items-center gap-4 rounded-card bg-white p-5 shadow-sm transition-shadow hover:shadow-lg"
               >
@@ -100,12 +103,13 @@ export default async function RegionPage({ params }: PageProps<"/[country]/regio
                   <span className="block text-sm text-navy/60">Previous region</span>
                   <span className="font-serif text-h3">{prev.name}</span>
                 </span>
-              </Link>
+              </HeroLink>
             ) : (
               <span className="hidden sm:block" />
             )}
             {next ? (
-              <Link
+              <HeroLink
+                heroSrc={next.image.src}
                 href={regionHref(next)}
                 className="group flex min-h-20 items-center justify-end gap-4 rounded-card bg-white p-5 text-right shadow-sm transition-shadow hover:shadow-lg"
               >
@@ -114,9 +118,10 @@ export default async function RegionPage({ params }: PageProps<"/[country]/regio
                   <span className="font-serif text-h3">{next.name}</span>
                 </span>
                 <ArrowRight size={22} strokeWidth={1.5} className="transition-transform group-hover:translate-x-1" aria-hidden />
-              </Link>
+              </HeroLink>
             ) : (
-              <Link
+              <HeroLink
+                heroSrc={countries[country].image.src}
                 href={`/${country}`}
                 className="group flex min-h-20 items-center justify-end gap-4 rounded-card bg-navy p-5 text-right text-white shadow-sm transition-shadow hover:shadow-lg"
               >
@@ -125,7 +130,7 @@ export default async function RegionPage({ params }: PageProps<"/[country]/regio
                   <span className="font-serif text-h3">Back to {name} regions</span>
                 </span>
                 <ArrowRight size={22} strokeWidth={1.5} className="transition-transform group-hover:translate-x-1" aria-hidden />
-              </Link>
+              </HeroLink>
             )}
           </nav>
         </div>

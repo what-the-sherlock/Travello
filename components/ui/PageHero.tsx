@@ -2,6 +2,8 @@ import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { HERO_QUALITY, HERO_SIZES } from "@/lib/images";
+import { wikiThumb } from "@/lib/utils";
 import { WordReveal } from "./WordReveal";
 
 /** Compact image banner used by country, about and sub-pages. */
@@ -23,11 +25,14 @@ export function PageHero({
 }) {
   const img = (
     <Image
-      src={image.src}
+      // Remote (Wikimedia) photos can't go through the optimizer: use Commons' 1280px rendition
+      src={wikiThumb(image.src, 1280)}
       alt={image.alt}
       fill
-      priority
-      sizes="100vw"
+      loading="eager"
+      fetchPriority="high"
+      quality={HERO_QUALITY}
+      sizes={HERO_SIZES}
       unoptimized={image.src.startsWith("http")}
       className="object-cover"
     />
@@ -40,7 +45,7 @@ export function PageHero({
       </div>
       <div className="container-page pt-[calc(var(--header-h)+40px)] pb-10 text-white md:pb-14">
         {back && (
-          <Link
+          <Link prefetch
             href={back.href}
             className="mb-6 inline-flex min-h-11 items-center gap-2 text-white/85 transition-colors hover:text-white"
           >

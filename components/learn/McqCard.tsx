@@ -1,15 +1,11 @@
 "use client";
 
 import { Check, X } from "lucide-react";
-import { motion } from "motion/react";
 import { useRef } from "react";
-import type { Mcq } from "@/content/regions";
-import { spring } from "@/lib/motion";
+import type { Mcq } from "@/lib/learn";
 import { cn } from "@/lib/utils";
 
 const LETTERS = ["A", "B", "C", "D"];
-// Keyframe pop: springs only support two keyframes, so this one is a short tween
-const POP = { duration: 0.3, ease: [0.22, 1, 0.36, 1] } as const;
 
 /**
  * One multiple-choice question. Options appear in `order` (shuffled per attempt) but answers are
@@ -52,7 +48,7 @@ export function McqCard({
         // Roving tabindex: the selected option (or the first) is the tab stop
         const tabStop = value === null ? pos === 0 : selected;
         return (
-          <motion.button
+          <button
             key={opt}
             ref={(el) => {
               refs.current[pos] = el;
@@ -64,11 +60,10 @@ export function McqCard({
             tabIndex={tabStop ? 0 : -1}
             onClick={() => onChange(opt)}
             onKeyDown={(e) => onKeyDown(e, pos)}
-            whileTap={reveal ? undefined : { scale: 0.97 }}
-            animate={selected && !reveal ? { scale: [1, 1.03, 1], transition: POP } : { scale: 1 }}
-            transition={spring.snappy}
             className={cn(
-              "flex min-h-14 items-center gap-3 rounded-sm border-2 px-3 py-2.5 text-left transition-colors duration-150",
+              "flex min-h-14 items-center gap-3 rounded-sm border-2 px-3 py-2.5 text-left transition-[color,background-color,border-color,transform] duration-150",
+              !reveal && "active:scale-[0.97]",
+              state === "selected" && "animate-pop",
               state === "idle" && "border-line bg-white hover:border-navy/40 hover:bg-tint",
               state === "selected" && "border-navy bg-navy text-white shadow-sm ring-2 ring-accent ring-offset-2",
               state === "correct" && "border-success bg-success/10 text-navy",
@@ -102,7 +97,7 @@ export function McqCard({
                 {state === "wrong" ? " (your answer, wrong)" : selected ? " (your answer, correct)" : " (correct answer)"}
               </span>
             )}
-          </motion.button>
+          </button>
         );
       })}
     </div>

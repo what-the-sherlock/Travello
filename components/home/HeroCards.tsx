@@ -3,14 +3,16 @@
 import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
-import Link from "next/link";
+import { HeroLink } from "@/components/ui/HeroLink";
 import { useState } from "react";
 import { CursorArrow } from "@/components/ui/CursorArrow";
-import { featured } from "@/content/destinations";
+import type { Destination } from "@/content/destinations";
 import { duration, ease } from "@/lib/motion";
 
+export type HeroCard = Pick<Destination, "slug" | "country" | "name" | "region"> & { image: { src: string; alt: string } };
+
 /** Travelo's hero "tour" slideshow: one white card at a time with prev/next arrows. */
-export function HeroCards() {
+export function HeroCards({ cards: featured }: { cards: HeroCard[] }) {
   const [i, setI] = useState(0);
   const [dir, setDir] = useState(1);
   const d = featured[i];
@@ -32,7 +34,8 @@ export function HeroCards() {
             transition={{ duration: duration.slow, ease: ease.out }}
             className="absolute inset-0"
           >
-            <Link
+            <HeroLink
+              heroSrc={d.image.src}
               href={`/${d.country}/${d.slug}`}
               className="flex h-full flex-col rounded-panel bg-white p-3 pb-6 shadow-sm"
             >
@@ -46,7 +49,7 @@ export function HeroCards() {
                   {d.region}, {d.country === "india" ? "India" : "Germany"}
                 </p>
               </div>
-            </Link>
+            </HeroLink>
           </motion.div>
         </AnimatePresence>
       </div>

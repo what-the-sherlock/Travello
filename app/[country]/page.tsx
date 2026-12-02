@@ -4,8 +4,8 @@ import { ViewTransition } from "react";
 import { CountrySwitch, Flag } from "@/components/learn/CountrySwitch";
 import { RegionGrid } from "@/components/learn/RegionGrid";
 import { PageHero } from "@/components/ui/PageHero";
-import { countries } from "@/content/destinations";
-import { regionsByCountry } from "@/content/regions";
+import { countries } from "@/content/countries";
+import { regionsByCountry, toCard } from "@/content/regions";
 import { isCountry } from "@/lib/data";
 
 export const generateStaticParams = () => [{ country: "india" }, { country: "germany" }];
@@ -48,7 +48,7 @@ export default async function CountryPage({ params }: PageProps<"/[country]">) {
       </PageHero>
       <section className="section-y bg-mist">
         <div className="container-page">
-          <RegionGrid regions={regionsByCountry(country)} />
+          <RegionGrid regions={regionsByCountry(country).map(toCard)} />
         </div>
       </section>
     </>

@@ -1,4 +1,4 @@
-import { PASS_MARK, QUIZ_TOTAL, type Quiz } from "@/content/regions";
+import { PASS_MARK, QUIZ_TOTAL, type Quiz } from "@/lib/learn";
 
 /** Answers: chosen option index per MCQ, chosen choice index per matching term. */
 export type Answers = {

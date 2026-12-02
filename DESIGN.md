@@ -84,6 +84,15 @@ Search: Ctrl/⌘K or the header icon opens `CommandPalette`. It matches names, r
 - `lib/progress.ts`: best score per region in localStorage; shown on region cards.
 - Components in `components/learn/`: `RegionGrid`, `RegionVideo`, `Quiz` (sticky progress bar, nudge on unanswered submit), `McqCard` (radiogroup), `MatchingCard` (tap-to-pair), `QuizResult` (score ring, stats, confetti on pass), `CountrySwitch` + `Flag`.
 
+## Performance rules
+- **Keep big data out of client components.** `content/destinations.ts` (with ~100 generated places) and `content/regions.ts` (all 100 questions) are for server components only. Client code imports `content/countries.ts`, `lib/learn.ts` (quiz types/constants) and `lib/utils.ts` instead, or receives just the fields it needs as props (e.g. the hero slideshow cards).
+- **Search** loads on demand: `CommandPalette` (in the layout) is a tiny shell; `SearchDialog` and the static `/search-index.json` load on first open, or when the search button is hovered or focused.
+- **Links into dynamic routes** (`/[country]`, regions, destinations) use `prefetch`, so the page content is fetched while the link is visible. Use `HeroLink` (`components/ui/HeroLink.tsx`) for links to pages with a hero: it also preloads the hero image on hover, focus or touch.
+- **Heroes** use `HERO_SIZES` / `HERO_QUALITY` from `lib/images.ts` (quality 60 under the dark gradient; allowed in `images.qualities`). Use `loading="eager"` + `fetchPriority="high"`; `priority` is deprecated in Next 16.
+- **Remote Wikimedia photos** can't use the optimizer: pass them through `wikiThumb(src, width)` to request Commons' 500/960/1280px rendition instead of the original.
+- **Quiz**: question cards mount right after the page appears (`useDeferredValue`) and use `content-visibility: auto`; per-button press/pop effects are CSS (`active:scale-*`, `.animate-pop`), not motion components.
+- Measure in a production build (`npm run build && npm start`); `next dev` compiles routes on first visit and doesn't prefetch.
+
 ## Images
-- Destination photos: Wikimedia Commons originals, resized to 2560px wide WebP and stored in `public/images/destinations/`. Credit the photographers on any public page.
+- Destination photos: Wikimedia Commons originals, resized to 2560px wide WebP and stored in `public/images/destinations/`. `konark.webp` (East India) is a 16:9 crop of a Commons photo by Aliva Sahoo, CC BY-SA 4.0. Credit the photographers on any public page.
 - Hero: Travelo's island photo, `public/images/travelo/hero.webp`.

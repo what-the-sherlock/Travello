@@ -1,5 +1,6 @@
 import { ArrowLeftRight } from "lucide-react";
-import Link from "next/link";
+import { HeroLink } from "@/components/ui/HeroLink";
+import { countries } from "@/content/countries";
 import type { Country } from "@/content/destinations";
 import { cn } from "@/lib/utils";
 
@@ -35,13 +36,14 @@ export function CountrySwitch({ current }: { current: Country }) {
   const other: Country = current === "india" ? "germany" : "india";
   const name = other === "india" ? "India" : "Germany";
   return (
-    <Link
+    <HeroLink
+      heroSrc={countries[other].image.src}
       href={`/${other}`}
       className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/55 px-4 text-[15px] text-navy-night backdrop-blur-[10px] transition-colors hover:bg-white/75"
     >
       <ArrowLeftRight size={16} strokeWidth={1.75} aria-hidden />
       Switch to {name}
       <Flag country={other} className="h-3.5" />
-    </Link>
+    </HeroLink>
   );
 }
