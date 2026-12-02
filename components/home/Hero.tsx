@@ -33,13 +33,13 @@ export function Hero() {
       {/* Top row: copy left, destination card right */}
       <div className="container-page flex flex-1 flex-col gap-10 pt-[calc(var(--header-h)+48px)] lg:flex-row lg:items-start lg:justify-between">
         <div className="max-w-150">
-          <WordReveal as="h1" onMount text="Discover the Beauty of India & Germany" className="text-display text-white" />
+          <WordReveal as="h1" onMount text="Explore India & Germany – Interactive Learning" className="text-display text-white" />
           <motion.p {...appear(0.6)} className="mt-4.5 max-w-122.5 text-lead text-white/85">
-            Explore palaces and ghats, castles and forests, with guides, photo galleries and maps for over a
-            hundred of the two countries&rsquo; best-loved places.
+            Pick a country, choose one of its five regions, watch a short video and test yourself with a
+            10-question quiz. Made for students and teachers.
           </motion.p>
           <motion.div {...appear(0.75)} className="mt-9">
-            <ButtonLink href="/explore">Start exploring</ButtonLink>
+            <ButtonLink href="#countries">Start learning</ButtonLink>
           </motion.div>
         </div>
 

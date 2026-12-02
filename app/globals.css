@@ -14,6 +14,8 @@
   --color-line: var(--line);
   --color-grey: var(--grey);
   --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
   --color-white: #fff;
   --color-black: #000;
   --color-transparent: transparent;
@@ -100,11 +102,24 @@
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
+  .animate-shake {
+    animation: none !important;
+  }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/* Quiz: nudge an unanswered question */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+.animate-shake {
+  animation: shake 0.4s var(--ease-out);
 }
 
 /* Map: keep preview cards above the destination dots */

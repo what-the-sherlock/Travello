@@ -61,21 +61,4 @@ export const countryName = (c: Country) => (c === "india" ? "India" : "Germany")
 
 export const isRemote = (src: string) => src.startsWith("http");
 
-export const CATEGORIES: Record<Country, { id: string; label: string }[]> = {
-  india: [
-    { id: "cities", label: "Cities" },
-    { id: "heritage", label: "Heritage" },
-    { id: "nature", label: "Nature" },
-    { id: "beaches", label: "Beaches" },
-    { id: "mountains", label: "Mountains" },
-  ],
-  germany: [
-    { id: "cities", label: "Cities" },
-    { id: "castles", label: "Castles" },
-    { id: "nature", label: "Nature" },
-    { id: "history", label: "History" },
-    { id: "mountains", label: "Mountains" },
-  ],
-};
-
 export const allParams = () => destinations.map((d) => ({ country: d.country, slug: d.slug }));

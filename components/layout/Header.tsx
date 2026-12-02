@@ -127,8 +127,8 @@ export function Header() {
             </Link>
             {/* Wrapper controls visibility: ButtonLink's own inline-flex would override `hidden` */}
             <span className="ml-2 hidden lg:block">
-              <ButtonLink href="/explore" variant={solid ? "dark" : "light"}>
-                Start exploring
+              <ButtonLink href="/#countries" variant={solid ? "dark" : "light"}>
+                Start learning
               </ButtonLink>
             </span>
             <button

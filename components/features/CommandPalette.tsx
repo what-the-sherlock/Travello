@@ -1,24 +1,40 @@
 "use client";
 
-import { Clock, MapPin, Search } from "lucide-react";
+import { Clock, GraduationCap, MapPin, Search } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { destinations, type Country } from "@/content/destinations";
 import { details } from "@/content/details";
+import { regionHref, regions } from "@/content/regions";
 import { countryName } from "@/lib/data";
 import { duration, ease } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const RECENT_KEY = "ige-recent-searches";
 
-// Searchable text per destination: name, region, tag, categories and attraction names.
-const INDEX = destinations.map((d) => ({
-  d,
-  text: [d.name, d.region, d.tag, ...d.categories, ...(details[d.slug]?.attractions ?? []).map((a) => a.name)]
-    .join(" ")
-    .toLowerCase(),
-}));
+type Item = { key: string; name: string; sub: string; href: string; country: Country; region: boolean };
+
+// Learning regions first, then destinations (name, region, tag, categories and attraction names).
+const INDEX: { item: Item; text: string }[] = [
+  ...regions.map((r) => ({
+    item: {
+      key: `region-${r.country}-${r.slug}`,
+      name: r.name,
+      sub: "Region · video + quiz",
+      href: regionHref(r),
+      country: r.country,
+      region: true,
+    },
+    text: [r.name, r.nameDe, r.covers, "region quiz video"].join(" ").toLowerCase(),
+  })),
+  ...destinations.map((d) => ({
+    item: { key: d.slug, name: d.name, sub: d.tag, href: `/${d.country}/${d.slug}`, country: d.country, region: false },
+    text: [d.name, d.region, d.tag, ...d.categories, ...(details[d.slug]?.attractions ?? []).map((a) => a.name)]
+      .join(" ")
+      .toLowerCase(),
+  })),
+];
 
 function readRecent(): string[] {
   try {
@@ -28,7 +44,7 @@ function readRecent(): string[] {
   }
 }
 
-/** Ctrl/⌘K search over destinations, attractions and categories. */
+/** Ctrl/⌘K search over learning regions, destinations, attractions and categories. */
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -61,18 +77,16 @@ export function CommandPalette() {
   const results = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length) return [];
-    return INDEX.filter(({ text }) => words.every((w) => text.includes(w))).map((x) => x.d);
+    return INDEX.filter(({ text }) => words.every((w) => text.includes(w))).map((x) => x.item);
   }, [q]);
 
-  const go = (slug: string) => {
-    const d = destinations.find((x) => x.slug === slug);
-    if (!d) return;
+  const go = (d: Item) => {
     const next = [d.name, ...recent.filter((r) => r !== d.name)].slice(0, 5);
     try {
       localStorage.setItem(RECENT_KEY, JSON.stringify(next));
     } catch {}
     setOpen(false);
-    router.push(`/${d.country}/${d.slug}`);
+    router.push(d.href);
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -85,7 +99,7 @@ export function CommandPalette() {
       e.preventDefault();
       setActive((a) => Math.max(a - 1, 0));
     }
-    if (e.key === "Enter" && results[active]) go(results[active].slug);
+    if (e.key === "Enter" && results[active]) go(results[active]);
   };
 
   const groups = (["india", "germany"] as Country[])
@@ -131,7 +145,7 @@ export function CommandPalette() {
                 role="combobox"
                 aria-expanded={results.length > 0}
                 aria-controls="search-results"
-                aria-activedescendant={results[active] ? `opt-${results[active].slug}` : undefined}
+                aria-activedescendant={results[active] ? `opt-${results[active].key}` : undefined}
                 className="h-16 flex-1 bg-transparent text-lg outline-none placeholder:text-navy/40"
               />
               <kbd className="rounded border border-line px-1.5 text-xs text-navy/50">Esc</kbd>
@@ -164,19 +178,23 @@ export function CommandPalette() {
                     const i = results.indexOf(d);
                     return (
                       <button
-                        key={d.slug}
-                        id={`opt-${d.slug}`}
+                        key={d.key}
+                        id={`opt-${d.key}`}
                         role="option"
                         aria-selected={i === active}
                         type="button"
                         onMouseEnter={() => setActive(i)}
-                        onClick={() => go(d.slug)}
+                        onClick={() => go(d)}
                         className={cn("flex min-h-12 w-full items-center gap-3 rounded-sm px-2 py-1.5 text-left", i === active && "bg-mist")}
                       >
-                        <MapPin size={16} strokeWidth={1.5} aria-hidden className="shrink-0" />
+                        {d.region ? (
+                          <GraduationCap size={16} strokeWidth={1.5} aria-hidden className="shrink-0 text-accent" />
+                        ) : (
+                          <MapPin size={16} strokeWidth={1.5} aria-hidden className="shrink-0" />
+                        )}
                         <span className="min-w-0">
                           <span className="block truncate font-serif text-lg leading-tight tracking-[-0.03em]">{d.name}</span>
-                          <span className="block text-sm text-navy/50">{d.tag}</span>
+                          <span className="block text-sm text-navy/50">{d.sub}</span>
                         </span>
                       </button>
                     );

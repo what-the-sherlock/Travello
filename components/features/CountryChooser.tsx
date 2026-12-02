@@ -5,7 +5,9 @@ import { motion, useMotionValue, useSpring } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, ViewTransition } from "react";
-import { byCountry, countries, type Country } from "@/content/destinations";
+import { Flag } from "@/components/learn/CountrySwitch";
+import { countries, type Country } from "@/content/destinations";
+import { regionsByCountry } from "@/content/regions";
 import { reveal, spring, staggerDelay } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +31,7 @@ export function CountryChooser() {
 
 function CountryCard({ country, onHover }: { country: Country; onHover: (on: boolean) => void }) {
   const data = countries[country];
-  const count = byCountry(country).length;
+  const count = regionsByCountry(country).length;
   const rx = useSpring(useMotionValue(0), spring.soft);
   const ry = useSpring(useMotionValue(0), spring.soft);
 
@@ -37,7 +39,7 @@ function CountryCard({ country, onHover }: { country: Country; onHover: (on: boo
     <motion.div style={{ rotateX: rx, rotateY: ry, transformPerspective: 1200 }}>
       <Link
         href={`/${country}`}
-        className="group relative block aspect-[4/5] overflow-hidden rounded-panel sm:aspect-[5/6]"
+        className="group relative block aspect-[4/3] overflow-hidden rounded-panel md:aspect-auto md:h-[clamp(300px,calc(100svh-var(--header-h)-400px),520px)]"
         onPointerEnter={() => onHover(true)}
         onPointerLeave={() => {
           onHover(false);
@@ -62,11 +64,14 @@ function CountryCard({ country, onHover }: { country: Country; onHover: (on: boo
         </ViewTransition>
         <div className="absolute inset-0 bg-linear-to-t from-navy-night/80 via-navy-night/10 to-transparent" />
         <span className="absolute top-5 left-5 rounded-full bg-white/55 px-3.5 py-1.5 text-[15px] text-navy-night backdrop-blur-[10px]">
-          {count} destinations
+          {count} regions · video + quiz
         </span>
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-white md:p-8">
           <div>
-            <h2 className="text-display leading-none">{data.name}</h2>
+            <h2 className="text-display leading-none">
+              <Flag country={country} className="mr-3 h-[0.55em] align-middle" />
+              {data.name}
+            </h2>
             <p className="mt-3 max-w-[340px] text-white/85">{data.blurb}</p>
           </div>
           <span

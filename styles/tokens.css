@@ -11,6 +11,8 @@
   --line: rgba(27, 41, 120, 0.12);
   --grey: #999999;
   --accent: #f46d2b;      /* orange: cursor arrow, small highlights only */
+  --success: #12805c;     /* quiz: correct answers, passed */
+  --danger: #c8392b;      /* quiz: wrong answers */
 
   /* Elevation (Travelo's soft navy-tinted stacked shadows) */
   --shadow-sm: 0 0.6px 0.6px -1.25px rgba(26, 40, 120, 0.06), 0 2.3px 2.3px -2.5px rgba(26, 40, 120, 0.05),

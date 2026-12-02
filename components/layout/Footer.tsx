@@ -12,7 +12,7 @@ const FEATURES = [
 ];
 
 const LINKS = [
-  { href: "/explore", label: "Explore" },
+  { href: "/#countries", label: "Countries" },
   { href: "/india", label: "India" },
   { href: "/germany", label: "Germany" },
   { href: "/map", label: "Map" },
