@@ -236,6 +236,7 @@ export const regions: Region[] = [
   {
     slug: "berlin",
     country: "germany",
+    youtubeId: "7h60gEM1xcw",
     name: "Berlin",
     nameDe: "Berlin – die Hauptstadt Deutschlands",
     covers: "Berlin: Geschichte, Politik, Kultur und wichtige Sehenswürdigkeiten",
@@ -273,6 +274,7 @@ export const regions: Region[] = [
   {
     slug: "north",
     country: "germany",
+    youtubeId: "6P0Qwtww4Cw",
     name: "North Germany",
     nameDe: "Norddeutschland",
     covers: "Schleswig-Holstein, Hamburg, Bremen, Niedersachsen und Mecklenburg-Vorpommern",
@@ -310,6 +312,7 @@ export const regions: Region[] = [
   {
     slug: "west",
     country: "germany",
+    youtubeId: "tWptn_Y2w8o",
     name: "Western Germany",
     nameDe: "Westdeutschland",
     covers: "Nordrhein-Westfalen, Rheinland-Pfalz und Saarland",
@@ -347,6 +350,7 @@ export const regions: Region[] = [
   {
     slug: "south-central",
     country: "germany",
+    youtubeId: "u3rrDVK935w",
     name: "Southern & Central Germany",
     nameDe: "Süd- und Mitteldeutschland",
     covers: "Hessen, Bayern und Baden-Württemberg",
@@ -384,6 +388,7 @@ export const regions: Region[] = [
   {
     slug: "east",
     country: "germany",
+    youtubeId: "z_FBLmiIc-k",
     name: "Eastern Germany",
     nameDe: "Ostdeutschland",
     covers: "Brandenburg, Sachsen, Thüringen und Sachsen-Anhalt",
